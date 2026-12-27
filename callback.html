@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>TikTok Connection — Kantor Reze</title>
+<meta name="description" content="Kantor Reze TikTok connection status. Authorization is completed securely on our backend; no client secret is stored in the browser.">
+<link rel="icon" href="icon-1024.png">
+<style>
+:root{--bg:#17102b;--panel:#221845;--panel2:#2b1f57;--ink:#f4efff;--muted:#c9bdf0;--accent:#a855f7;--accent2:#ec4899;--line:#46347e;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:#d8b4fe}header{background:rgba(23,16,43,.96);border-bottom:1px solid var(--line)}
+.nav{max-width:1080px;margin:auto;display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px 20px}
+.brand{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}.brand span{color:var(--accent2)}
+.nav a{color:var(--muted);text-decoration:none;font-size:15px}.nav a:hover{color:var(--ink)}
+main{max-width:820px;margin:auto;padding:36px 20px 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px}
+h1{font-size:32px;line-height:1.15;margin:8px 0 12px}.lede{color:var(--muted);font-size:17px}
+.status{display:flex;gap:14px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px;margin:22px 0}
+.dot{flex:0 0 auto;width:16px;height:16px;border-radius:50%;background:var(--warn);margin-top:5px}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+.status b{display:block;font-size:18px}.status p{margin:4px 0 0;color:var(--muted)}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;margin-right:10px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.note{color:var(--muted);font-size:14px}code{background:var(--panel2);padding:2px 7px;border-radius:6px}
+footer{border-top:1px solid var(--line);margin-top:48px}
+.foot{max-width:1080px;margin:auto;padding:22px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;color:var(--muted);font-size:15px}
+.foot a{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<header><nav class="nav">
+<a class="brand" href="index.html">Kantor <span>Reze</span></a>
+<a href="index.html#dashboard">Dashboard</a>
+<a href="index.html#queue">Episode Queue</a>
+<a href="index.html#connect">Connect TikTok</a>
+<a href="privacy.html">Privacy Policy</a>
+<a href="terms.html">Terms of Service</a>
+</nav></header>
+<main>
+<div class="card">
+<p class="note">TikTok Login Kit &middot; Kantor Reze</p>
+<h1>TikTok connection status</h1>
+<p class="lede">TikTok sends creators back to this page after they approve or decline access on TikTok's official authorization screen. Kantor Reze never asks for or sees a creator's TikTok password.</p>
+<div class="status" role="status" aria-live="polite">
+<div class="dot" id="dot"></div>
+<div><b id="status-title">Checking authorization result…</b>
+<p id="status-detail">Reading the result TikTok returned to this page.</p></div>
+</div>
+<p>
+<a class="btn" href="index.html#dashboard">Back to dashboard</a>
+<a class="btn ghost" href="index.html#connect">Connect TikTok</a>
+</p>
+<h2>How this page handles the result</h2>
+<ul class="note">
+<li>The one-time authorization <code>code</code> is forwarded over HTTPS to the Kantor Reze backend, which exchanges it for tokens using the client secret. <b>No client secret or access token is stored in this page or in browser storage.</b></li>
+<li>The <code>state</code> value is checked against the value created when the connection started, to prevent cross-site request forgery.</li>
+<li>The authorization parameters are removed from the address bar as soon as they are read, so they are not kept in browser history or shared by copying the URL.</li>
+<li>Creators can disconnect Kantor Reze at any time from their TikTok account settings; see our <a href="privacy.html">Privacy Policy</a> for data deletion.</li>
+</ul>
+</div>
+</main>
+<footer><div class="foot">
+<span>&copy; 2026 Kantor Reze</span>
+<a href="privacy.html">Privacy Policy</a>
+<a href="terms.html">Terms of Service</a>
+<a href="index.html#connect">Connect TikTok</a>
+</div></footer>
+<script>
+(function () {
+  "use strict";
+  // Backend endpoint that exchanges the authorization code server-side.
+  // Set this to the deployed Kantor Reze backend before enabling Login Kit.
+  // It must be an HTTPS URL on a Kantor Reze-controlled domain; the client
+  // secret lives only on that backend, never in this static page.
+  var BACKEND_CALLBACK_URL = "";
+  var dot = document.getElementById("dot");
+  var title = document.getElementById("status-title");
+  var detail = document.getElementById("status-detail");
+  function show(kind, heading, message) {
+    dot.className = "dot" + (kind ? " " + kind : "");
+    title.textContent = heading;
+    detail.textContent = message;
+  }
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get("code");
+  var state = params.get("state");
+  var error = params.get("error");
+  var errorDescription = params.get("error_description");
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, "", window.location.pathname);
+  }
+  if (error) {
+    show("bad", "Connection not completed",
+      "TikTok returned an error" + (errorDescription ? ": " + errorDescription : ".") +
+      " No access was granted. You can try connecting again from the dashboard.");
+    return;
+  }
+  if (!code) {
+    show("", "No authorization in progress",
+      "This page is where TikTok returns creators after authorization. " +
+      "Start from \u201cConnect TikTok\u201d on the dashboard to connect an account.");
+    return;
+  }
+  var expectedState = null;
+  try { expectedState = window.sessionStorage.getItem("kantor_reze_oauth_state"); } catch (e) {}
+  if (expectedState && state !== expectedState) {
+    show("bad", "Connection blocked for your safety",
+      "The security state returned by TikTok did not match this browser session, " +
+      "so the authorization was not forwarded. Please start the connection again.");
+    return;
+  }
+  try { window.sessionStorage.removeItem("kantor_reze_oauth_state"); } catch (e) {}
+  if (!BACKEND_CALLBACK_URL) {
+    show("", "Authorization received \u2014 backend not connected yet",
+      "TikTok approved the request and returned a one-time code to this page. " +
+      "The Kantor Reze backend that securely exchanges this code is still being " +
+      "rolled out during TikTok app review, so the connection is not active yet. " +
+      "The code was not stored anywhere.");
+    return;
+  }
+  show("", "Finishing connection\u2026",
+    "Forwarding the one-time authorization code to the Kantor Reze backend over HTTPS.");
+  fetch(BACKEND_CALLBACK_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    body: JSON.stringify({ code: code, state: state })
+  }).then(function (res) {
+    if (!res.ok) throw new Error("backend " + res.status);
+    show("ok", "TikTok account connected",
+      "Your account is now connected to Kantor Reze. Approved episodes can be " +
+      "sent to your TikTok inbox as drafts for you to review and post.");
+  }).catch(function () {
+    show("bad", "Connection could not be finished",
+      "The Kantor Reze backend did not accept the authorization code. " +
+      "No tokens were stored in your browser. Please try connecting again.");
+  });
+})();
+</script>
+</body>
+</html>
